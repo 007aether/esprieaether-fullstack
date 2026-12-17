@@ -1,7 +1,7 @@
 {
   "name": "esprieaether-fullstack",
   "version": "3.0.1",
-  "generated_at": "2026-12-17T23:14:40+00:00",
+  "generated_at": "2026-12-17T23:17:57+00:00",
   "targets": {
     "github": "https://github.com/007aether/esprieaether-fullstack",
     "huggingface_space": "https://huggingface.co/spaces/esprieaether/esprieaether-demo"
@@ -105,8 +105,8 @@
     },
     {
       "path": "space/README.md",
-      "size": 542,
-      "sha256": "8de57a2e86d7648a9503fb6255cc87b672c82f2ac4ed2b11f3c50dbd00b59acf"
+      "size": 519,
+      "sha256": "a24aa6d990fbaf14e0f03d3fad78600fb320989624e01083f140e920b354ad8b"
     },
     {
       "path": "tests/test_pirateface.py",

@@ -7,7 +7,7 @@ sdk: static
 app_file: index.html
 pinned: false
 license: mit
-short_description: Static demo of the EsprieAether Revenue API v3 and pricing calculator
+short_description: Static demo of the EsprieAether Revenue API v3
 ---
 
 # EsprieAether Demo
