@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EsprieAether Demo - Revenue API v3</title>
+<style>
+  :root {
+    --bg: #070c18;
+    --panel: #0f172b;
+    --panel-2: #0b1222;
+    --line: rgba(255, 255, 255, 0.09);
+    --text: #e7eef8;
+    --muted: #8ea0ba;
+    --accent: #4ecca3;
+    --accent-2: #7aa7ff;
+    --warn: #f0b429;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(78, 204, 163, 0.16), transparent 60%),
+      radial-gradient(900px 500px at 90% 0%, rgba(122, 167, 255, 0.14), transparent 55%),
+      var(--bg);
+    line-height: 1.55;
+    padding: 28px 16px 56px;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; }
+  .hero {
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+    margin-bottom: 22px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.78rem; color: var(--accent);
+    border: 1px solid rgba(78, 204, 163, 0.35);
+    background: rgba(78, 204, 163, 0.08);
+    padding: 5px 11px; border-radius: 999px; margin-bottom: 14px;
+  }
+  .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.15; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .lead { color: var(--muted); margin-top: 12px; max-width: 720px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    text-decoration: none; font-weight: 600; font-size: 0.88rem;
+    padding: 10px 16px; border-radius: 10px;
+    background: var(--accent); color: #05231a;
+  }
+  .btn.secondary { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 16px; padding: 20px;
+  }
+  h2 { font-size: 1.08rem; color: var(--accent); margin: 30px 0 12px; font-weight: 650; }
+  h3 { font-size: 0.95rem; margin-bottom: 8px; }
+  p, li { color: var(--muted); font-size: 0.9rem; }
+  .flow { display: grid; gap: 10px; }
+  .flow-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .node {
+    flex: 1 1 150px; min-width: 140px;
+    background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 14px;
+  }
+  .node strong { display: block; color: var(--text); font-size: 0.88rem; }
+  .node span { color: var(--muted); font-size: 0.77rem; }
+  .arrow { color: var(--accent); font-size: 1.1rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+  code {
+    background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 7px; padding: 1px 6px; font-size: 0.82em; color: #cfe3ff;
+  }
+  .calc-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+  input[type="number"] {
+    width: 100%; background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; font-size: 0.92rem; outline: none;
+  }
+  input[type="number"]:focus { border-color: rgba(78, 204, 163, 0.6); }
+  .results { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: 18px; }
+  .metric { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .metric .k { color: var(--muted); font-size: 0.76rem; margin-bottom: 5px; }
+  .metric .v { font-size: 1.25rem; font-weight: 700; color: var(--text); word-break: break-word; }
+  .metric .s { color: var(--muted); font-size: 0.74rem; margin-top: 4px; }
+  .note { font-size: 0.78rem; color: var(--muted); margin-top: 14px; line-height: 1.6; }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .pill {
+    font-size: 0.78rem; color: var(--muted);
+    border: 1px solid var(--line); background: var(--panel-2);
+    border-radius: 999px; padding: 5px 10px;
+  }
+  footer { margin-top: 34px; color: var(--muted); font-size: 0.78rem; text-align: center; line-height: 1.7; }
+  footer a { color: var(--accent); text-decoration: none; }
+  @media (max-width: 560px) {
+    body { padding: 16px 10px 40px; }
+    .hero { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="badge"><span class="dot"></span>Static demo on Hugging Face Spaces - no live backend connected</div>
+    <h1>EsprieAether <span>Fullstack v3</span></h1>
+    <p class="lead">
+      Self-hosted, OpenAI-compatible usage API for EsprieAether with a clean dashboard,
+      Prometheus metrics, loopback-first defaults and an interactive pricing calculator.
+      This page is a standalone showcase; the real service runs on your own machine.
+    </p>
+    <div class="hero-actions">
+      <a class="btn" href="https://github.com/007aether/esprieaether-fullstack" target="_blank" rel="noopener">View source on GitHub</a>
+      <a class="btn secondary" href="https://huggingface.co/spaces/esprieaether/esprieaether-demo" target="_blank" rel="noopener">This Space</a>
+      <a class="btn secondary" href="#calculator">Try the calculator</a>
+      <a class="btn secondary" href="#api">API endpoints</a>
+    </div>
+    <div class="pill-list">
+      <span class="pill">Flask 3</span>
+      <span class="pill">Usage accounting</span>
+      <span class="pill">Admin token protection</span>
+      <span class="pill">No external CDN</span>
+      <span class="pill">MIT license</span>
+    </div>
+  </section>
+
+  <h2>Architecture</h2>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-row">
+        <div class="node"><strong>Client / App</strong><span>POST /api/chat with a message</span></div>
+        <div class="arrow">-&gt;</div>
+        <div class="node"><strong>Revenue API :5005</strong><span>validation, free-tier check, usage accounting</span></div>
+        <div class="arrow">-&gt;</div>
+        <div class="node"><strong>FreeLLMAPI :31415</strong><span>or local brain router :31416</span></div>
+      </div>
+    </div>
+    <p class="note">
+      The API binds to 127.0.0.1 by default. Admin endpoints <code>/stats</code> and
+      <code>/metrics</code> require <code>ADMIN_TOKEN</code> off-loopback, or are restricted to
+      loopback when no token is configured. Secrets are read from environment variables or
+      a local key file and are never committed or returned by status endpoints.
+    </p>
+  </div>
+
+  <h2 id="calculator">Interactive pricing calculator</h2>
+  <div class="card">
+    <div class="calc-grid">
+      <div>
+        <label for="in-tokens">Input tokens per request</label>
+        <input id="in-tokens" type="number" min="0" step="10" value="500">
+      </div>
+      <div>
+        <label for="out-tokens">Output tokens per request</label>
+        <input id="out-tokens" type="number" min="0" step="10" value="300">
+      </div>
+      <div>
+        <label for="requests">Requests per month</label>
+        <input id="requests" type="number" min="0" step="1" value="1000">
+      </div>
+    </div>
+    <div class="results">
+      <div class="metric">
+        <div class="k">Cost per request</div>
+        <div class="v" id="per-request">$0.000110</div>
+        <div class="s">base fee + input + output tokens</div>
+      </div>
+      <div class="metric">
+        <div class="k">Estimated monthly usage charge</div>
+        <div class="v" id="monthly-cost">$0.110000</div>
+        <div class="s">application-level accounting estimate</div>
+      </div>
+      <div class="metric">
+        <div class="k">Monthly tokens</div>
+        <div class="v" id="monthly-tokens">800,000</div>
+        <div class="s">input + output across all requests</div>
+      </div>
+    </div>
+    <p class="note">
+      Rate card used by this build: <code>$0.01</code> base fee per request,
+      <code>$0.0000001</code> per input token, <code>$0.0000002</code> per output token.
+      The free tier covers <code>1000</code> tokens per month; this is an estimate for
+      demonstration only. No payment processor or checkout is included.
+    </p>
+  </div>
+
+  <h2>Planned tiers</h2>
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>Tier</th><th>Price label</th><th>Monthly tokens</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Free</td><td>$0</td><td>1,000</td><td>Included cap in the API</td></tr>
+        <tr><td>Pro</td><td>$4.99</td><td>50,000</td><td>Quote only - no checkout connected</td></tr>
+        <tr><td>Enterprise</td><td>$29.99</td><td>500,000</td><td>Quote only - no checkout connected</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="api">Public API surface</h2>
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>Endpoint</th><th>Method</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>/health</code></td><td>GET</td><td>Liveness probe</td></tr>
+        <tr><td><code>/status</code></td><td>GET</td><td>Non-sensitive configuration summary</td></tr>
+        <tr><td><code>/dashboard</code></td><td>GET</td><td>Self-contained dashboard page</td></tr>
+        <tr><td><code>/api/chat</code></td><td>POST</td><td>Proxied chat completion with usage accounting</td></tr>
+        <tr><td><code>/billing</code></td><td>GET</td><td>Current user's free tokens and tier</td></tr>
+        <tr><td><code>/usage</code></td><td>GET</td><td>Recent usage history and estimated spend</td></tr>
+        <tr><td><code>/pirateface</code></td><td>GET</td><td>Optional metadata; <code>not_configured</code> by default</td></tr>
+        <tr><td><code>/stats</code>, <code>/metrics</code></td><td>GET</td><td>Admin protected aggregate stats and Prometheus metrics</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>What changed in this clean build</h2>
+  <div class="card">
+    <p>
+      The previous draft package referenced personal paths and non-existent accounts, exposed
+      admin endpoints on all interfaces, and advertised unverified torrent metadata.
+      This build removes hardcoded local paths, defaults to loopback, protects admin routes
+      with <code>ADMIN_TOKEN</code>, configures PirateFace only through environment variables,
+      fixes UTF-8 documentation, and adds a real unittest suite plus CI workflow.
+    </p>
+  </div>
+
+  <footer>
+    EsprieAether Fullstack v3.0.1 - static demo page, no backend connected.<br>
+    <a href="https://github.com/007aether/esprieaether-fullstack" target="_blank" rel="noopener">github.com/007aether/esprieaether-fullstack</a>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var BASE_FEE = 0.01;
+  var IN_RATE = 0.0000001;
+  var OUT_RATE = 0.0000002;
+
+  var inEl = document.getElementById("in-tokens");
+  var outEl = document.getElementById("out-tokens");
+  var reqEl = document.getElementById("requests");
+
+  function num(el) {
+    var value = parseFloat(el.value);
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  }
+
+  function fmtMoney(value) {
+    return "$" + value.toFixed(6);
+  }
+
+  function recalc() {
+    var inputTokens = num(inEl);
+    var outputTokens = num(outEl);
+    var requests = num(reqEl);
+    var perRequest = BASE_FEE + inputTokens * IN_RATE + outputTokens * OUT_RATE;
+    var monthly = perRequest * requests;
+    var tokens = (inputTokens + outputTokens) * requests;
+    document.getElementById("per-request").textContent = fmtMoney(perRequest);
+    document.getElementById("monthly-cost").textContent = fmtMoney(monthly);
+    document.getElementById("monthly-tokens").textContent = Math.round(tokens).toLocaleString("en-US");
+  }
+
+  [inEl, outEl, reqEl].forEach(function (el) {
+    el.addEventListener("input", recalc);
+  });
+  recalc();
+})();
+</script>
+</body>
+</html>

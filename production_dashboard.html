@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EsprieAether - Production Dashboard</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #111a2e;
+    --panel-2: #0e1628;
+    --line: rgba(255, 255, 255, 0.08);
+    --text: #e6edf7;
+    --muted: #8b9bb4;
+    --accent: #4ecca3;
+    --warn: #f0b429;
+    --bad: #f06666;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(1200px 600px at 20% -10%, #16264a 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+  .container { max-width: 1040px; margin: 0 auto; }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px; margin-bottom: 20px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  }
+  .brand h1 { font-size: 1.35rem; letter-spacing: 0.2px; }
+  .brand p { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+  .header-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px; border-radius: 999px; font-size: 0.8rem;
+    background: var(--panel-2); border: 1px solid var(--line);
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--accent); box-shadow: 0 0 10px rgba(78, 204, 163, 0.6); }
+  .dot.warn { background: var(--warn); }
+  .dot.bad { background: var(--bad); }
+  .updated { color: var(--muted); font-size: 0.78rem; }
+  h2 { font-size: 1.02rem; margin: 22px 0 12px; color: var(--accent); font-weight: 600; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px;
+  }
+  .card .label { color: var(--muted); font-size: 0.78rem; margin-bottom: 6px; }
+  .card .value { font-size: 1.15rem; font-weight: 600; word-break: break-word; }
+  .card .sub { color: var(--muted); font-size: 0.76rem; margin-top: 6px; word-break: break-word; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  input[type="password"], input[type="text"] {
+    flex: 1 1 240px; min-width: 0;
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; font-size: 0.9rem; outline: none;
+  }
+  input:focus { border-color: rgba(78, 204, 163, 0.55); }
+  button {
+    border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer;
+    font-size: 0.88rem; font-weight: 600;
+    background: var(--accent); color: #06251c;
+  }
+  button:hover { filter: brightness(1.07); }
+  button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); }
+  .note { color: var(--muted); font-size: 0.8rem; line-height: 1.55; margin-top: 10px; }
+  .msg { font-size: 0.82rem; margin-top: 10px; min-height: 1.2em; }
+  .msg.error { color: var(--bad); }
+  .msg.ok { color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  footer { color: var(--muted); font-size: 0.76rem; margin-top: 28px; line-height: 1.6; }
+  code { background: var(--panel-2); padding: 1px 6px; border-radius: 6px; font-size: 0.82em; }
+  @media (max-width: 560px) {
+    body { padding: 14px 10px 32px; }
+    .card .value { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <h1>EsprieAether - Production Dashboard</h1>
+      <p>Revenue API v3 - self-hosted usage accounting</p>
+    </div>
+    <div class="header-right">
+      <span class="pill"><span class="dot" id="health-dot"></span><span id="health-text">Checking API...</span></span>
+      <span class="updated" id="timestamp">--</span>
+    </div>
+  </header>
+
+  <h2>Service Status</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="label">Revenue API</div>
+      <div class="value" id="svc-api">--</div>
+      <div class="sub" id="svc-api-sub">Waiting for /status</div>
+    </div>
+    <div class="card">
+      <div class="label">LLM Endpoint</div>
+      <div class="value" id="svc-llm">--</div>
+      <div class="sub" id="svc-llm-sub">Waiting for /status</div>
+    </div>
+    <div class="card">
+      <div class="label">Admin Auth</div>
+      <div class="value" id="svc-admin">--</div>
+      <div class="sub" id="svc-admin-sub">Waiting for /status</div>
+    </div>
+    <div class="card">
+      <div class="label">PirateFace</div>
+      <div class="value" id="svc-pf">--</div>
+      <div class="sub" id="svc-pf-sub">Waiting for /status</div>
+    </div>
+  </div>
+
+  <h2>Admin Stats</h2>
+  <div class="card">
+    <div class="row">
+      <input type="password" id="admin-token" placeholder="ADMIN_TOKEN (sent as X-Admin-Token)" autocomplete="off">
+      <button id="load-stats">Load Stats</button>
+      <button class="secondary" id="clear-token">Clear</button>
+    </div>
+    <div class="msg" id="stats-msg">Enter the admin token configured on the server to read /stats.</div>
+    <div class="grid" style="margin-top:12px;">
+      <div class="card" style="background: var(--panel-2);">
+        <div class="label">Total Revenue (recorded)</div>
+        <div class="value" id="total-revenue">$0.000000</div>
+      </div>
+      <div class="card" style="background: var(--panel-2);">
+        <div class="label">Total Requests</div>
+        <div class="value" id="total-requests">0</div>
+      </div>
+      <div class="card" style="background: var(--panel-2);">
+        <div class="label">Active Users</div>
+        <div class="value" id="active-users">0</div>
+      </div>
+    </div>
+    <p class="note">Admin endpoints are protected by <code>ADMIN_TOKEN</code>. Without a token they are only reachable from loopback addresses.</p>
+  </div>
+
+  <h2>Pricing</h2>
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>Item</th><th>Value</th></tr>
+      </thead>
+      <tbody id="pricing-body">
+        <tr><td colspan="2">Waiting for /status...</td></tr>
+      </tbody>
+    </table>
+    <p class="note">This build performs application-level usage accounting only. No real payment processor or checkout is connected.</p>
+  </div>
+
+  <footer>
+    EsprieAether Revenue API v3 - <span id="api-base-label"></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var API = (location.protocol === "http:" || location.protocol === "https:")
+    ? location.origin
+    : "http://127.0.0.1:5005";
+
+  var $ = function (id) { return document.getElementById(id); };
+  document.getElementById("api-base-label").textContent = API;
+
+  function setText(id, text) { $(id).textContent = text; }
+
+  function refreshStatus() {
+    fetch(API + "/status", { cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) { throw new Error("HTTP " + res.status); }
+        return res.json();
+      })
+      .then(function (data) {
+        $("health-dot").className = "dot ok";
+        setText("health-text", "API online (v" + data.version + ")");
+        setText("svc-api", "Online");
+        setText("svc-api-sub", "Port " + (data.port || "--") + " - version " + data.version);
+        setText("svc-llm", data.llm_key_configured ? "Configured" : "Key missing");
+        setText("svc-llm-sub", data.llm_endpoint || "not set");
+        setText("svc-admin", data.admin_auth_configured ? "Token required" : "Loopback only");
+        setText("svc-admin-sub", data.admin_auth_configured ? "ADMIN_TOKEN is set" : "ADMIN_TOKEN is not set");
+        setText("svc-pf", data.pirateface && data.pirateface.configured ? "Configured" : "Not configured");
+        setText("svc-pf-sub", data.pirateface && data.pirateface.configured ? "Metadata enabled" : "Optional - disabled by default");
+        renderPricing(data.pricing);
+        setText("timestamp", new Date().toISOString().slice(0, 19) + "Z");
+      })
+      .catch(function (err) {
+        $("health-dot").className = "dot bad";
+        setText("health-text", "API unreachable");
+        setText("svc-api", "Offline");
+        setText("svc-api-sub", String(err.message || err));
+        setText("timestamp", new Date().toISOString().slice(0, 19) + "Z");
+      });
+  }
+
+  function renderPricing(pricing) {
+    var body = $("pricing-body");
+    body.textContent = "";
+    if (!pricing) { return; }
+    var rows = [
+      ["Base fee per request", "$" + pricing.base_fee],
+      ["Input token", "$" + pricing.input_token + " per token"],
+      ["Output token", "$" + pricing.output_token + " per token"],
+      ["Free tier", pricing.max_free_tokens + " tokens / month"]
+    ];
+    rows.forEach(function (row) {
+      var tr = document.createElement("tr");
+      var td1 = document.createElement("td");
+      var td2 = document.createElement("td");
+      td1.textContent = row[0];
+      td2.textContent = row[1];
+      tr.appendChild(td1); tr.appendChild(td2);
+      body.appendChild(tr);
+    });
+  }
+
+  function loadStats() {
+    var token = $("admin-token").value.trim();
+    var msg = $("stats-msg");
+    msg.className = "msg";
+    msg.textContent = "Loading...";
+    var headers = {};
+    if (token) { headers["X-Admin-Token"] = token; }
+    fetch(API + "/stats", { headers: headers, cache: "no-store" })
+      .then(function (res) {
+        return res.json().then(function (data) {
+          if (!res.ok) { throw new Error(data.detail || data.error || ("HTTP " + res.status)); }
+          return data;
+        });
+      })
+      .then(function (data) {
+        setText("total-revenue", "$" + Number(data.total_revenue || 0).toFixed(6));
+        setText("total-requests", String(data.total_requests || 0));
+        setText("active-users", String(data.active_users || 0));
+        msg.className = "msg ok";
+        msg.textContent = "Stats loaded.";
+      })
+      .catch(function (err) {
+        msg.className = "msg error";
+        msg.textContent = "Could not load stats: " + String(err.message || err);
+        setText("total-revenue", "--");
+        setText("total-requests", "--");
+        setText("active-users", "--");
+      });
+  }
+
+  $("load-stats").addEventListener("click", loadStats);
+  $("admin-token").addEventListener("keydown", function (event) {
+    if (event.key === "Enter") { loadStats(); }
+  });
+  $("clear-token").addEventListener("click", function () {
+    $("admin-token").value = "";
+    $("stats-msg").className = "msg";
+    $("stats-msg").textContent = "Token cleared from this page.";
+  });
+
+  refreshStatus();
+  setInterval(refreshStatus, 10000);
+})();
+</script>
+</body>
+</html>

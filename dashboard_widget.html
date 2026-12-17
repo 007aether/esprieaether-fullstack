@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EsprieAether Widget</title>
+<style>
+  :root {
+    --bg: #0d1426;
+    --panel: #131d34;
+    --panel-2: #0f172b;
+    --line: rgba(255, 255, 255, 0.08);
+    --text: #e6edf7;
+    --muted: #8b9bb4;
+    --accent: #4ecca3;
+    --bad: #f06666;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text);
+    padding: 16px; min-height: 100vh;
+  }
+  .container { max-width: 460px; margin: 0 auto; }
+  h1 { font-size: 1.05rem; color: var(--accent); margin-bottom: 14px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px; margin-bottom: 12px;
+  }
+  .row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 0.85rem; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .k { color: var(--muted); }
+  .v { text-align: right; word-break: break-word; }
+  .ok { color: var(--accent); }
+  .bad { color: var(--bad); }
+  .note { color: var(--muted); font-size: 0.76rem; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>EsprieAether Status Widget</h1>
+  <div class="card" id="status-card">
+    <div class="row"><span class="k">Revenue API</span><span class="v" id="w-api">Checking...</span></div>
+    <div class="row"><span class="k">Version</span><span class="v" id="w-version">--</span></div>
+    <div class="row"><span class="k">LLM endpoint</span><span class="v" id="w-llm">--</span></div>
+    <div class="row"><span class="k">LLM key</span><span class="v" id="w-key">--</span></div>
+    <div class="row"><span class="k">Admin auth</span><span class="v" id="w-admin">--</span></div>
+    <div class="row"><span class="k">PirateFace</span><span class="v" id="w-pf">--</span></div>
+  </div>
+  <p class="note" id="w-note">Public status only. Revenue totals require an admin token in the full dashboard.</p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var API = (location.protocol === "http:" || location.protocol === "https:")
+    ? location.origin
+    : "http://127.0.0.1:5005";
+  function set(id, text, cls) {
+    var el = document.getElementById(id);
+    el.textContent = text;
+    if (cls) { el.className = "v " + cls; }
+  }
+  function refresh() {
+    fetch(API + "/status", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) { throw new Error("HTTP " + r.status); } return r.json(); })
+      .then(function (d) {
+        set("w-api", "Online", "ok");
+        set("w-version", d.version || "--");
+        set("w-llm", d.llm_endpoint || "not set");
+        set("w-key", d.llm_key_configured ? "Configured" : "Missing", d.llm_key_configured ? "ok" : "bad");
+        set("w-admin", d.admin_auth_configured ? "Token required" : "Loopback only");
+        set("w-pf", d.pirateface && d.pirateface.configured ? "Configured" : "Not configured");
+      })
+      .catch(function (e) {
+        set("w-api", "Unreachable", "bad");
+        document.getElementById("w-note").textContent = "Error: " + String(e.message || e);
+      });
+  }
+  refresh();
+  setInterval(refresh, 15000);
+})();
+</script>
+</body>
+</html>

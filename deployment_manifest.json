@@ -1,0 +1,122 @@
+{
+  "name": "esprieaether-fullstack",
+  "version": "3.0.1",
+  "generated_at": "2026-12-17T23:14:40+00:00",
+  "targets": {
+    "github": "https://github.com/007aether/esprieaether-fullstack",
+    "huggingface_space": "https://huggingface.co/spaces/esprieaether/esprieaether-demo"
+  },
+  "notes": [
+    "No secrets, keys, .env files, runtime data or personal paths are included.",
+    "The Hugging Face Space is published from the space/ subdirectory.",
+    "Run: python -m unittest discover -s tests -v"
+  ],
+  "file_count": 21,
+  "files": [
+    {
+      "path": ".dockerignore",
+      "size": 89,
+      "sha256": "c5562107e2c5bfc20d2254f69500d952d29b150d8fce83dfd3e368e4f98a6f3c"
+    },
+    {
+      "path": ".env.example",
+      "size": 1254,
+      "sha256": "f70ee586ff004ddd50325c4a5b8306655409d8876c6706a4741aa8ebcaddc8d6"
+    },
+    {
+      "path": ".gitattributes",
+      "size": 137,
+      "sha256": "e76a37b5565036e2cbd01d9949f07366866689a3e90bbecc7e982e548ceb088e"
+    },
+    {
+      "path": ".github/workflows/tests.yml",
+      "size": 675,
+      "sha256": "0091190985713e60cbbe38388f14710d9d0ae797938a3ff079a7ba02df54570e"
+    },
+    {
+      "path": ".gitignore",
+      "size": 187,
+      "sha256": "a117e1e048ddcddf3487ebde9c0244a3e20436724f975b44d95b9888e2ddec94"
+    },
+    {
+      "path": "dashboard_widget.html",
+      "size": 3312,
+      "sha256": "726fa89d9aba889df3e5401201b90a907d662579e1dc4bff6a2040d2b58eb8fb"
+    },
+    {
+      "path": "DEPLOY.md",
+      "size": 2846,
+      "sha256": "1eefac249353dd9af527cd29c6fc2f7d4fafbd4c0e7f4b9aaa7c589bf9e4d27b"
+    },
+    {
+      "path": "docker-compose.yml",
+      "size": 301,
+      "sha256": "362e5d66a40fefc7e73ea30dc5133501a6fc310f0383ed5bc4a69f0a7e6b081b"
+    },
+    {
+      "path": "Dockerfile",
+      "size": 747,
+      "sha256": "1eb4c713fc82944bf2f7bf7d5020b3a61191262df02dd9fbfb8f19b518e5cd42"
+    },
+    {
+      "path": "LICENSE",
+      "size": 1083,
+      "sha256": "d1b3824076d5e4400cb9cd287ca209b382c9fa4292c8e895d9a2fbd159bfcd87"
+    },
+    {
+      "path": "pirateface_integration.py",
+      "size": 7778,
+      "sha256": "ce5505dee3dbe6fd9e6e9b0bdf8885720bdc9c05e92fb446a41884c7702bdeea"
+    },
+    {
+      "path": "production_dashboard.html",
+      "size": 10911,
+      "sha256": "95fc59c898d293962da85c0a2021ddc8986658310583464176dee25a73be69eb"
+    },
+    {
+      "path": "README.md",
+      "size": 5198,
+      "sha256": "b2a0bacf9a47c75f1a420c48b26144c7755969cefbbbc8e4e84e119f48e3bc0e"
+    },
+    {
+      "path": "requirements.txt",
+      "size": 101,
+      "sha256": "b760d21cb2e583662545a267d7335a0739d0885565f42611617195c88754e640"
+    },
+    {
+      "path": "revenue_api_v3.py",
+      "size": 22453,
+      "sha256": "f4ce9341e3f4c2d22a9c3caf3e07c94824ab803461268949136fe90e3fe7fd4e"
+    },
+    {
+      "path": "scripts/build_manifest.py",
+      "size": 2164,
+      "sha256": "fa5d6e08d764ad13c3db3d13fb475742964e6d3f509372f4dc0592c527b89ce3"
+    },
+    {
+      "path": "scripts/deploy.sh",
+      "size": 2805,
+      "sha256": "f08c0f1eeef50901801cc6fc6422ff374faa3ecd49db5aabe055f05a3a8ffc4d"
+    },
+    {
+      "path": "space/index.html",
+      "size": 12374,
+      "sha256": "3ba67e5b0f83484f0c8ce9187a7fcec1ceb4f0758560192356c3ddee0f7d384d"
+    },
+    {
+      "path": "space/README.md",
+      "size": 542,
+      "sha256": "8de57a2e86d7648a9503fb6255cc87b672c82f2ac4ed2b11f3c50dbd00b59acf"
+    },
+    {
+      "path": "tests/test_pirateface.py",
+      "size": 3689,
+      "sha256": "3195a0e742d046f6f6d18f25a791f3be449661cb28618799f0cac4f9fc50e7f8"
+    },
+    {
+      "path": "tests/test_revenue_api.py",
+      "size": 9968,
+      "sha256": "d7a30dc71daf3921b6a441ae738edaf0292ebbe9962d519d11991aaab19a668c"
+    }
+  ]
+}

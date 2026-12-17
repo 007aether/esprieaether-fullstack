@@ -1,0 +1,15 @@
+services:
+  revenue-api:
+    build: .
+    image: esprieaether-revenue-api:v3.0.1
+    ports:
+      - "127.0.0.1:5005:5005"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      PORT: "5005"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
